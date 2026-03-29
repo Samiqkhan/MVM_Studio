@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const navItems = [
@@ -12,74 +12,134 @@ const navItems = [
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+      const sections = navItems.map((item) => item.href.slice(1));
+      for (const section of sections.reverse()) {
+        const el = document.getElementById(section);
+        if (el && el.getBoundingClientRect().top <= 150) {
+          setActiveSection(section);
+          break;
+        }
+      }
+    };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? "bg-background/90 backdrop-blur-xl border-b border-border" : "bg-transparent"
-      }`}
-    >
-      <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between h-20">
-        <a href="#home" className="font-display text-2xl font-semibold tracking-wider text-gradient-gold">
-          LUMIÈRE
-        </a>
+    <>
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ${
+          scrolled ? "bg-background/80 backdrop-blur-2xl border-b border-primary/10" : "bg-transparent"
+        }`}
+      >
+        {/* Scroll progress bar */}
+        <motion.div
+          style={{ scaleX, transformOrigin: "left" }}
+          className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-primary via-primary/80 to-primary"
+        />
 
-        {/* Desktop */}
-        <div className="hidden md:flex items-center gap-10">
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="font-body text-sm tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors duration-300"
-            >
-              {item.label}
-            </a>
-          ))}
+        <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between h-20">
+          <motion.a
+            href="#home"
+            className="font-display text-2xl font-semibold tracking-[0.15em] text-gradient-gold relative"
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 400 }}
+          >
+            LUMIÈRE
+            <motion.span
+              className="absolute -bottom-1 left-0 h-[1px] bg-primary"
+              initial={{ width: "0%" }}
+              whileHover={{ width: "100%" }}
+              transition={{ duration: 0.3 }}
+            />
+          </motion.a>
+
+          {/* Desktop */}
+          <div className="hidden md:flex items-center gap-10">
+            {navItems.map((item, i) => (
+              <motion.a
+                key={item.label}
+                href={item.href}
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 + i * 0.1, duration: 0.6 }}
+                className="relative font-body text-xs tracking-[0.25em] uppercase transition-colors duration-300 group"
+              >
+                <span className={activeSection === item.href.slice(1) ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}>
+                  {item.label}
+                </span>
+                <motion.span
+                  className="absolute -bottom-2 left-0 right-0 h-[1px] bg-primary"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: activeSection === item.href.slice(1) ? 1 : 0 }}
+                  whileHover={{ scaleX: 1 }}
+                  transition={{ duration: 0.3 }}
+                  style={{ transformOrigin: "left" }}
+                />
+              </motion.a>
+            ))}
+          </div>
+
+          {/* Mobile toggle */}
+          <motion.button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="md:hidden text-foreground relative w-10 h-10 flex items-center justify-center"
+            whileTap={{ scale: 0.9 }}
+          >
+            <AnimatePresence mode="wait">
+              {mobileOpen ? (
+                <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <X size={22} />
+                </motion.div>
+              ) : (
+                <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <Menu size={22} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.button>
         </div>
+      </motion.nav>
 
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden text-foreground"
-        >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
-
-      {/* Mobile menu */}
+      {/* Fullscreen mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border"
+            initial={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 40px) 40px)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-40 bg-background/98 backdrop-blur-3xl md:hidden flex items-center justify-center"
           >
-            <div className="px-6 py-8 flex flex-col gap-6">
-              {navItems.map((item) => (
-                <a
+            <div className="flex flex-col items-center gap-10">
+              {navItems.map((item, i) => (
+                <motion.a
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="font-body text-sm tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 + i * 0.1, duration: 0.5 }}
+                  className="font-display text-3xl font-medium text-foreground hover:text-primary transition-colors"
                 >
                   {item.label}
-                </a>
+                </motion.a>
               ))}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </>
   );
 };
 
