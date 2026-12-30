@@ -1,3 +1,5 @@
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import { db, isFirebaseConfigured } from "@/lib/firebase";
 import portfolio1 from "@/assets/portfolio-1.jpg";
 import portfolio2 from "@/assets/portfolio-2.jpg";
 import portfolio3 from "@/assets/portfolio-3.jpg";
@@ -40,7 +42,28 @@ export const defaultPortfolioItems: PortfolioItem[] = [
 const STORAGE_KEY = "mvm_portfolio_items";
 export const PORTFOLIO_UPDATED_EVENT = "mvm_portfolio_updated";
 
+let portfolioListenerInitialized = false;
+
+export function initPortfolioSync(): void {
+  if (portfolioListenerInitialized || !isFirebaseConfigured || !db) return;
+  portfolioListenerInitialized = true;
+  onSnapshot(
+    doc(db, "site_content", "portfolio"),
+    (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (Array.isArray(data?.items) && data.items.length > 0) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.items));
+          window.dispatchEvent(new Event(PORTFOLIO_UPDATED_EVENT));
+        }
+      }
+    },
+    (err) => console.warn("Firestore portfolio sync error:", err)
+  );
+}
+
 export function getPortfolioItems(): PortfolioItem[] {
+  initPortfolioSync();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultPortfolioItems;
@@ -54,6 +77,11 @@ export function getPortfolioItems(): PortfolioItem[] {
 export function savePortfolioItems(items: PortfolioItem[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   window.dispatchEvent(new Event(PORTFOLIO_UPDATED_EVENT));
+  if (isFirebaseConfigured && db) {
+    setDoc(doc(db, "site_content", "portfolio"), { items }).catch((err) =>
+      console.warn("Firestore portfolio save error:", err)
+    );
+  }
 }
 
 export function resetPortfolioItems(): PortfolioItem[] {

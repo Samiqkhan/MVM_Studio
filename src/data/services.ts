@@ -1,3 +1,5 @@
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import { db, isFirebaseConfigured } from "@/lib/firebase";
 import portfolio1 from "@/assets/portfolio-1.jpg";
 import portfolio2 from "@/assets/portfolio-2.jpg";
 import portfolio3 from "@/assets/portfolio-3.jpg";
@@ -148,7 +150,28 @@ export function getDefaultServiceImagesMap(): ServiceImagesMap {
   return map;
 }
 
+let servicesListenerInitialized = false;
+
+export function initServiceImagesSync(): void {
+  if (servicesListenerInitialized || !isFirebaseConfigured || !db) return;
+  servicesListenerInitialized = true;
+  onSnapshot(
+    doc(db, "site_content", "serviceImages"),
+    (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data?.images && typeof data.images === "object") {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.images));
+          window.dispatchEvent(new Event(SERVICE_IMAGES_UPDATED_EVENT));
+        }
+      }
+    },
+    (err) => console.warn("Firestore serviceImages sync error:", err)
+  );
+}
+
 export function getServiceImagesMap(): ServiceImagesMap {
+  initServiceImagesSync();
   const defaults = getDefaultServiceImagesMap();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -177,6 +200,11 @@ export function getServiceImagesMap(): ServiceImagesMap {
 export function saveServiceImagesMap(map: ServiceImagesMap): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
   window.dispatchEvent(new Event(SERVICE_IMAGES_UPDATED_EVENT));
+  if (isFirebaseConfigured && db) {
+    setDoc(doc(db, "site_content", "serviceImages"), { images: map }).catch((err) =>
+      console.warn("Firestore serviceImages save error:", err)
+    );
+  }
 }
 
 export function resetServiceImagesMap(): ServiceImagesMap {

@@ -80,7 +80,7 @@ const PortfolioAdmin = () => {
     const slotKey = `${serviceId}-${slotIdx}`;
     setUploadingServiceSlot(slotKey);
     try {
-      const dataUrl = await readImageFileAsDataUrl(file, 1100, 0.78);
+      const dataUrl = await readImageFileAsDataUrl(file, 1100, 0.78, "services");
       const current = serviceImages[serviceId] || ["", "", ""];
       const nextTuple = current.map((val, i) => (i === slotIdx ? dataUrl : val)) as [
         string,
@@ -125,7 +125,7 @@ const PortfolioAdmin = () => {
     if (!file) return;
     setUploadingSlideIdx(idx);
     try {
-      const dataUrl = await readImageFileAsDataUrl(file, 1600, 0.82);
+      const dataUrl = await readImageFileAsDataUrl(file, 1600, 0.82, "hero");
       const updated = heroSlides.map((s, i) => (i === idx ? dataUrl : s));
       saveHeroSlides(updated);
       setHeroSlides(updated);
@@ -183,7 +183,7 @@ const PortfolioAdmin = () => {
     if (!file) return;
     setIsUploading(true);
     try {
-      const dataUrl = await readImageFileAsDataUrl(file);
+      const dataUrl = await readImageFileAsDataUrl(file, 1400, 0.82, "portfolio");
       setFormData((prev) => ({ ...prev, src: dataUrl }));
       toast.success("Image uploaded");
     } catch {

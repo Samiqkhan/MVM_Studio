@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Send, CheckCircle, Mail, MapPin, Phone, ArrowRight } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
+import { createLead } from "@/data/leads";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
@@ -91,7 +92,7 @@ const ContactSection = () => {
     }
     setSubmitted(true);
     
-    // Save to localStorage for Admin access
+    // Save to Firebase & localStorage for Admin access
     const newLead = {
       id: crypto.randomUUID(),
       type: "Form",
@@ -100,8 +101,9 @@ const ContactSection = () => {
       status: "New"
     };
     
-    const existingLeads = JSON.parse(localStorage.getItem("mvm_leads") || "[]");
-    localStorage.setItem("mvm_leads", JSON.stringify([newLead, ...existingLeads]));
+    createLead(newLead).catch((err) =>
+      console.warn("Failed to save contact lead to Firebase:", err)
+    );
     
     toast.success("Message sent! We'll get back to you soon.");
   };

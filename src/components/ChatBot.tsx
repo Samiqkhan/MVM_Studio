@@ -4,6 +4,7 @@ import { MessageSquare, X, Send, User, Phone, Calendar, Camera, Check, IndianRup
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { toast } from "sonner";
+import { createLead } from "@/data/leads";
 
 type Step =
   | "welcome"
@@ -86,8 +87,9 @@ const ChatBot = () => {
         status: "New",
       };
 
-      const existingLeads = JSON.parse(localStorage.getItem("mvm_leads") || "[]");
-      localStorage.setItem("mvm_leads", JSON.stringify([newLead, ...existingLeads]));
+      createLead(newLead).catch((err) =>
+        console.warn("Failed to save chatbot lead to Firebase:", err)
+      );
 
       toast.success("Booking inquiry received!");
     }

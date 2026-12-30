@@ -16,19 +16,12 @@ import {
   ArrowUpDown
 } from "lucide-react";
 import { toast } from "sonner";
-
-interface Lead {
-  id: string;
-  type: string;
-  name: string;
-  email: string;
-  phone: string;
-  package: string;
-  service: string;
-  message: string;
-  timestamp: string;
-  status: string;
-}
+import {
+  Lead,
+  subscribeToLeads,
+  updateLeadStatus,
+  deleteLeadById,
+} from "@/data/leads";
 
 const Inquiries = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -37,9 +30,16 @@ const Inquiries = () => {
   const [activeFilter, setActiveFilter] = useState<"All" | "Form" | "Chatbot">("All");
 
   useEffect(() => {
-    const savedLeads = JSON.parse(localStorage.getItem("mvm_leads") || "[]");
-    setLeads(savedLeads);
-    if (savedLeads.length > 0) setSelectedLead(savedLeads[0]);
+    const unsubscribe = subscribeToLeads((nextLeads) => {
+      setLeads(nextLeads);
+      setSelectedLead((prev) => {
+        if (prev && nextLeads.some((l) => l.id === prev.id)) {
+          return nextLeads.find((l) => l.id === prev.id) || null;
+        }
+        return nextLeads[0] || null;
+      });
+    });
+    return unsubscribe;
   }, []);
 
   const filteredLeads = leads
@@ -50,24 +50,22 @@ const Inquiries = () => {
       l.service.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-  const handleDelete = (id: string) => {
-    const updated = leads.filter(l => l.id !== id);
-    localStorage.setItem("mvm_leads", JSON.stringify(updated));
-    setLeads(updated);
-    if (selectedLead?.id === id) {
-      setSelectedLead(updated[0] || null);
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteLeadById(id);
+      toast.success("Inquiry deleted successfully");
+    } catch {
+      toast.error("Failed to delete inquiry");
     }
-    toast.success("Inquiry deleted successfully");
   };
 
-  const updateStatus = (id: string, status: string) => {
-    const updated = leads.map(l => l.id === id ? { ...l, status } : l);
-    localStorage.setItem("mvm_leads", JSON.stringify(updated));
-    setLeads(updated);
-    if (selectedLead?.id === id) {
-      setSelectedLead({ ...selectedLead, status });
+  const updateStatus = async (id: string, status: string) => {
+    try {
+      await updateLeadStatus(id, status);
+      toast.success(`Status updated to ${status}`);
+    } catch {
+      toast.error("Failed to update status");
     }
-    toast.success(`Status updated to ${status}`);
   };
 
   return (
