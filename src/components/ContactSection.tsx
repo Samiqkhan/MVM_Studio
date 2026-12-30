@@ -8,18 +8,20 @@ const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
   email: z.string().trim().email("Please enter a valid email").max(255),
   phone: z.string().trim().max(20).optional(),
-  service: z.string().min(1, "Please select a service"),
+  package: z.string().min(1, "Please select a package"),
+  service: z.string().min(1, "Please select a category"),
   message: z.string().trim().min(1, "Message is required").max(2000),
 });
 
 type ContactForm = z.infer<typeof contactSchema>;
 
-const services = ["Portrait Session", "Wedding Photography", "Commercial / Brand", "Event Coverage", "Fine Art Print", "Other"];
+const packages = ["Essential", "Signature", "Elite", "Other"];
+const categories = ["Portrait Session", "Wedding Photography", "Commercial / Brand", "Event Coverage", "Other"];
 
 const contactInfo = [
-  { icon: Mail, label: "Email", value: "hello@lumiere.studio" },
-  { icon: MapPin, label: "Location", value: "New York, NY" },
-  { icon: Phone, label: "Phone", value: "+1 (555) 123-4567" },
+  { icon: Mail, label: "Email", value: "[EMAIL_ADDRESS]" },
+  { icon: MapPin, label: "Location", value: "Salem, TN" },
+  { icon: Phone, label: "Phone", value: "+91 90923 85001" },
 ];
 
 const FloatingInput = ({
@@ -66,7 +68,7 @@ const FloatingInput = ({
 const ContactSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
-  const [form, setForm] = useState<ContactForm>({ name: "", email: "", phone: "", service: "", message: "" });
+  const [form, setForm] = useState<ContactForm>({ name: "", email: "", phone: "", package: "", service: "", message: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactForm, string>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
@@ -88,6 +90,19 @@ const ContactSection = () => {
       return;
     }
     setSubmitted(true);
+    
+    // Save to localStorage for Admin access
+    const newLead = {
+      id: crypto.randomUUID(),
+      type: "Form",
+      ...form,
+      timestamp: new Date().toISOString(),
+      status: "New"
+    };
+    
+    const existingLeads = JSON.parse(localStorage.getItem("mvm_leads") || "[]");
+    localStorage.setItem("mvm_leads", JSON.stringify([newLead, ...existingLeads]));
+    
     toast.success("Message sent! We'll get back to you soon.");
   };
 
@@ -189,6 +204,25 @@ const ContactSection = () => {
               <FloatingInput name="phone" label="Phone (Optional)" value={form.phone || ""} onChange={handleChange} />
               <div className="relative">
                 <select
+                  name="package"
+                  value={form.package}
+                  onChange={handleChange}
+                  onFocus={() => setFocused("package")}
+                  onBlur={() => setFocused(null)}
+                  className={`w-full bg-transparent border-b ${errors.package ? "border-destructive" : focused === "package" ? "border-primary" : "border-border"} px-0 py-4 font-body text-sm ${form.package ? "text-foreground" : "text-muted-foreground"} focus:outline-none transition-colors duration-500 appearance-none cursor-pointer`}
+                >
+                  <option value="">Select Package *</option>
+                  {packages.map((p) => (
+                    <option key={p} value={p} className="bg-card text-foreground">{p}</option>
+                  ))}
+                </select>
+                {errors.package && <p className="text-destructive text-xs mt-1.5 font-body">{errors.package}</p>}
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8">
+              <div className="relative">
+                <select
                   name="service"
                   value={form.service}
                   onChange={handleChange}
@@ -196,9 +230,9 @@ const ContactSection = () => {
                   onBlur={() => setFocused(null)}
                   className={`w-full bg-transparent border-b ${errors.service ? "border-destructive" : focused === "service" ? "border-primary" : "border-border"} px-0 py-4 font-body text-sm ${form.service ? "text-foreground" : "text-muted-foreground"} focus:outline-none transition-colors duration-500 appearance-none cursor-pointer`}
                 >
-                  <option value="">Select Service *</option>
-                  {services.map((s) => (
-                    <option key={s} value={s} className="bg-card text-foreground">{s}</option>
+                  <option value="">Select Category *</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c} className="bg-card text-foreground">{c}</option>
                   ))}
                 </select>
                 {errors.service && <p className="text-destructive text-xs mt-1.5 font-body">{errors.service}</p>}

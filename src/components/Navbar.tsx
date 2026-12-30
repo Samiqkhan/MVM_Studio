@@ -6,6 +6,7 @@ const navItems = [
   { label: "Home", href: "#home" },
   { label: "Portfolio", href: "#portfolio" },
   { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -39,7 +40,9 @@ const Navbar = () => {
         animate={{ y: 0 }}
         transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ${
-          scrolled ? "bg-background/80 backdrop-blur-2xl border-b border-primary/10" : "bg-transparent"
+          scrolled
+            ? "bg-background/80 backdrop-blur-2xl border-b border-primary/10"
+            : "bg-transparent"
         }`}
       >
         {/* Scroll progress bar */}
@@ -55,7 +58,7 @@ const Navbar = () => {
             whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 400 }}
           >
-            LUMIÈRE
+            MVM Studio
             <motion.span
               className="absolute -bottom-1 left-0 h-[1px] bg-primary"
               initial={{ width: "0%" }}
@@ -75,13 +78,21 @@ const Navbar = () => {
                 transition={{ delay: 0.5 + i * 0.1, duration: 0.6 }}
                 className="relative font-body text-xs tracking-[0.25em] uppercase transition-colors duration-300 group"
               >
-                <span className={activeSection === item.href.slice(1) ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}>
+                <span
+                  className={
+                    activeSection === item.href.slice(1)
+                      ? "text-primary"
+                      : "text-muted-foreground group-hover:text-foreground"
+                  }
+                >
                   {item.label}
                 </span>
                 <motion.span
                   className="absolute -bottom-2 left-0 right-0 h-[1px] bg-primary"
                   initial={{ scaleX: 0 }}
-                  animate={{ scaleX: activeSection === item.href.slice(1) ? 1 : 0 }}
+                  animate={{
+                    scaleX: activeSection === item.href.slice(1) ? 1 : 0,
+                  }}
                   whileHover={{ scaleX: 1 }}
                   transition={{ duration: 0.3 }}
                   style={{ transformOrigin: "left" }}
@@ -98,11 +109,23 @@ const Navbar = () => {
           >
             <AnimatePresence mode="wait">
               {mobileOpen ? (
-                <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                <motion.div
+                  key="close"
+                  initial={{ rotate: -90, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: 90, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
                   <X size={22} />
                 </motion.div>
               ) : (
-                <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                <motion.div
+                  key="menu"
+                  initial={{ rotate: 90, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: -90, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
                   <Menu size={22} />
                 </motion.div>
               )}

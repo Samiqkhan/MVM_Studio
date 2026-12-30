@@ -1,32 +1,37 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState } from "react";
-import { Eye, ArrowUpRight, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
+import { Eye, ArrowUpRight, X, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  getPortfolioItems,
+  portfolioCategories,
+  PORTFOLIO_UPDATED_EVENT,
+  PortfolioItem,
+} from "@/data/portfolio";
 
-import portfolio1 from "@/assets/portfolio-1.jpg";
-import portfolio2 from "@/assets/portfolio-2.jpg";
-import portfolio3 from "@/assets/portfolio-3.jpg";
-import portfolio4 from "@/assets/portfolio-4.jpg";
-import portfolio5 from "@/assets/portfolio-5.jpg";
-import portfolio6 from "@/assets/portfolio-6.jpg";
-
-const images = [
-  { src: portfolio1, title: "Portraits", category: "Portrait", aspect: "aspect-[3/4]" },
-  { src: portfolio2, title: "Urban Night", category: "Street", aspect: "aspect-[4/3]" },
-  { src: portfolio3, title: "Coastal Light", category: "Landscape", aspect: "aspect-[4/3]" },
-  { src: portfolio4, title: "Geometry", category: "Architecture", aspect: "aspect-[3/4]" },
-  { src: portfolio5, title: "The Craftsman", category: "Documentary", aspect: "aspect-[4/3]" },
-  { src: portfolio6, title: "Editorial", category: "Fashion", aspect: "aspect-[3/4]" },
-];
-
-const categories = ["All", "Portrait", "Street", "Landscape", "Architecture", "Documentary", "Fashion"];
+const categories = portfolioCategories;
 
 const PortfolioGallery = () => {
+  const navigate = useNavigate();
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const [allItems, setAllItems] = useState<PortfolioItem[]>(() => getPortfolioItems());
   const [activeFilter, setActiveFilter] = useState("All");
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  useEffect(() => {
+    const sync = () => setAllItems(getPortfolioItems());
+    window.addEventListener(PORTFOLIO_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PORTFOLIO_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const preferred = allItems.filter((item) => item.topPreferred);
+  const images = preferred.length > 0 ? preferred : allItems.slice(0, 6);
   const filtered = activeFilter === "All" ? images : images.filter((i) => i.category === activeFilter);
 
   const navigateLightbox = (dir: number) => {
@@ -36,7 +41,7 @@ const PortfolioGallery = () => {
   };
 
   return (
-    <section id="portfolio" className="py-32 px-6 lg:px-12 relative overflow-hidden" ref={ref}>
+    <section id="portfolio" className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-12 relative overflow-hidden" ref={ref}>
       {/* Background decorative elements */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-32 bg-gradient-to-b from-transparent via-primary/20 to-transparent" />
 
@@ -99,8 +104,8 @@ const PortfolioGallery = () => {
           ))}
         </motion.div>
 
-        {/* Masonry Grid */}
-        <motion.div layout className="columns-1 md:columns-2 lg:columns-3 gap-5 space-y-5">
+        {/* Masonry Grid - 2-col on mobile, 3-col on desktop */}
+        <motion.div layout className="columns-2 lg:columns-3 gap-3 sm:gap-5 space-y-3 sm:space-y-5">
           <AnimatePresence mode="popLayout">
             {filtered.map((image, index) => (
               <motion.div
@@ -186,6 +191,27 @@ const PortfolioGallery = () => {
               </motion.div>
             ))}
           </AnimatePresence>
+        </motion.div>
+
+        {/* View All Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.6, duration: 0.8 }}
+          className="mt-20 text-center"
+        >
+          <motion.button
+            onClick={() => navigate("/portfolio")}
+            whileHover={{ scale: 1.05, gap: "16px" }}
+            whileTap={{ scale: 0.95 }}
+            className="group inline-flex items-center gap-3 px-10 py-5 rounded-full border border-primary/30 font-body text-xs tracking-[0.3em] uppercase text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-500 overflow-hidden relative"
+          >
+            <span className="relative z-10">Explore Many Designs</span>
+            <ArrowRight size={14} className="relative z-10 transition-transform group-hover:translate-x-1" />
+            
+            {/* Hover ripple background */}
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-0" />
+          </motion.button>
         </motion.div>
       </div>
 

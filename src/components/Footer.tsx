@@ -23,7 +23,7 @@ const Footer = () => {
             whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 400 }}
           >
-            LUMIÈRE
+            MVM Studio
           </motion.a>
 
           {/* Social links */}
@@ -45,7 +45,7 @@ const Footer = () => {
           {/* Copyright */}
           <div className="text-center space-y-2">
             <p className="font-body text-[10px] tracking-[0.3em] uppercase text-muted-foreground">
-              © {new Date().getFullYear()} Lumière Photography
+              © {new Date().getFullYear()} MVM Studio Photography
             </p>
             <p className="font-body text-[10px] text-muted-foreground/50">
               Crafted with passion & precision

@@ -1,7 +1,7 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
-import heroBg from "@/assets/hero-bg.jpg";
+import { getHeroSlides, HERO_SLIDES_UPDATED_EVENT } from "@/data/heroSlides";
 
 const FloatingParticle = ({ delay, x, y, size }: { delay: number; x: string; y: string; size: number }) => (
   <motion.div
@@ -58,6 +58,26 @@ const HeroSection = () => {
   const contentY = useTransform(scrollYProgress, [0, 0.5], [0, -100]);
 
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [slides, setSlides] = useState<string[]>(() => getHeroSlides());
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const syncSlides = () => setSlides(getHeroSlides());
+    window.addEventListener(HERO_SLIDES_UPDATED_EVENT, syncSlides);
+    window.addEventListener("storage", syncSlides);
+    return () => {
+      window.removeEventListener(HERO_SLIDES_UPDATED_EVENT, syncSlides);
+      window.removeEventListener("storage", syncSlides);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [slides.length]);
 
   useEffect(() => {
     const handleMouse = (e: MouseEvent) => {
@@ -72,22 +92,43 @@ const HeroSection = () => {
 
   return (
     <section id="home" ref={containerRef} className="relative h-screen overflow-hidden">
-      {/* Parallax Background */}
+      {/* Parallax Auto-Swiping Background */}
       <motion.div className="absolute inset-0" style={{ y: bgY, scale: bgScale }}>
-        <motion.img
-          src={heroBg}
-          alt="Dramatic landscape photography"
-          width={1920}
-          height={1080}
-          className="w-full h-full object-cover"
-          style={{ x: mousePos.x * 0.5, y: mousePos.y * 0.5 }}
-          initial={{ scale: 1.3, filter: "blur(10px)" }}
-          animate={{ scale: 1, filter: "blur(0px)" }}
-          transition={{ duration: 2.5, ease: [0.22, 1, 0.36, 1] }}
-        />
+        <AnimatePresence initial={false} mode="sync">
+          <motion.img
+            key={`${activeSlide}-${slides[activeSlide]}`}
+            src={slides[activeSlide]}
+            alt={`Hero background slide ${activeSlide + 1}`}
+            width={1920}
+            height={1080}
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ x: mousePos.x * 0.5, y: mousePos.y * 0.5 }}
+            initial={{ opacity: 0, x: "8%", scale: 1.08 }}
+            animate={{ opacity: 1, x: "0%", scale: 1 }}
+            exit={{ opacity: 0, x: "-8%", scale: 1.02 }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/20 to-background" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/40 via-transparent to-background/40" />
       </motion.div>
+
+      {/* Slide Indicators */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        {slides.map((_, idx) => (
+          <button
+            key={idx}
+            type="button"
+            aria-label={`Show hero slide ${idx + 1}`}
+            onClick={() => setActiveSlide(idx)}
+            className={`h-1.5 rounded-full transition-all duration-500 ${
+              idx === activeSlide
+                ? "w-8 bg-primary"
+                : "w-2 bg-white/30 hover:bg-white/60"
+            }`}
+          />
+        ))}
+      </div>
 
       {/* Floating Particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
