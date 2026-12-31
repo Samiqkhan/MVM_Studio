@@ -99,7 +99,7 @@ const ServicesSection = () => {
             Our <span className="italic text-gradient-gold">Services</span>
           </h2>
           <p className="font-body text-muted-foreground mt-4 sm:mt-6 max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
-            Explore real sample frames from each service — click any card or photo to preview how it looks up close.
+            Explore real frames from each service — click any card or photo to preview how it looks up close.
           </p>
         </motion.div>
 
@@ -145,7 +145,7 @@ const ServicesSection = () => {
                     </div>
                     <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-body uppercase tracking-wider text-white/90 group-hover:border-primary/50 group-hover:text-primary transition-colors">
                       <Eye size={11} />
-                      3 Samples
+                      3 Photos
                     </span>
                   </button>
 
@@ -282,7 +282,7 @@ const ServicesSection = () => {
                 </button>
 
                 <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/70 border border-white/10 text-[11px] font-body uppercase tracking-wider text-white/90">
-                  Sample {activeSampleIdx + 1} of {selectedImages.length}
+                  Photo {activeSampleIdx + 1} of {selectedImages.length}
                 </span>
               </div>
 

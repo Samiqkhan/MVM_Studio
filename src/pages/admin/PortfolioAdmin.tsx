@@ -90,7 +90,7 @@ const PortfolioAdmin = () => {
       const updated = { ...serviceImages, [serviceId]: nextTuple };
       saveServiceImagesMap(updated);
       setServiceImages(updated);
-      toast.success(`Sample ${slotIdx + 1} uploaded`);
+      toast.success(`Image ${slotIdx + 1} uploaded`);
     } catch {
       toast.error("Could not process image or storage limit reached");
     } finally {
@@ -115,7 +115,7 @@ const PortfolioAdmin = () => {
   const handleSaveServiceImages = () => {
     try {
       saveServiceImagesMap(serviceImages);
-      toast.success("Service sample images saved");
+      toast.success("Service images saved");
     } catch {
       toast.error("Storage limit reached. Try smaller images or image URLs.");
     }
@@ -262,7 +262,7 @@ const PortfolioAdmin = () => {
                 ? "Portfolio Manager"
                 : activeTab === "hero"
                   ? "Hero Background (4 Slides)"
-                  : "Service Sample Images (3 per Service)"}
+                  : "Service Images (3 per Service)"}
             </h2>
             <p className="font-body text-sm text-muted-foreground mt-1">
               {activeTab === "portfolio" ? (
@@ -272,7 +272,7 @@ const PortfolioAdmin = () => {
               ) : activeTab === "hero" ? (
                 "Upload or paste 4 background images that auto-swipe on the Home Page hero section."
               ) : (
-                "Upload 3 sample images for each service so visitors can preview how every service looks."
+                "Upload 3 images for each service so visitors can preview how every service looks."
               )}
             </p>
           </div>
@@ -297,7 +297,7 @@ const PortfolioAdmin = () => {
                 onClick={handleSaveServiceImages}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-body text-xs font-semibold uppercase tracking-wider hover:bg-primary/90 transition-colors"
               >
-                Save Service Samples
+                Save Service Images
               </button>
             )}
           </div>
@@ -339,7 +339,7 @@ const PortfolioAdmin = () => {
             }`}
           >
             <Layers size={14} />
-            Service Samples (3 each)
+            Service Images (3 each)
           </button>
         </div>
 
@@ -381,7 +381,7 @@ const PortfolioAdmin = () => {
                               className="w-full h-full object-cover"
                             />
                             <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/10 text-[10px] font-body uppercase tracking-wider text-primary">
-                              Sample {slotIdx + 1}
+                              Image {slotIdx + 1}
                             </span>
                           </div>
                           <div className="p-3 space-y-2">
@@ -389,7 +389,7 @@ const PortfolioAdmin = () => {
                               <Upload size={13} />
                               {uploadingServiceSlot === slotKey
                                 ? "Uploading..."
-                                : `Upload Sample ${slotIdx + 1}`}
+                                : `Upload Image ${slotIdx + 1}`}
                               <input
                                 type="file"
                                 accept="image/*"
