@@ -12,6 +12,7 @@ import {
   Tag, 
   MessageSquare,
   ChevronRight,
+  ChevronLeft,
   MoreVertical,
   ArrowUpDown
 } from "lucide-react";
@@ -28,6 +29,7 @@ const Inquiries = () => {
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"All" | "Form" | "Chatbot">("All");
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
 
   useEffect(() => {
     const unsubscribe = subscribeToLeads((nextLeads) => {
@@ -70,9 +72,9 @@ const Inquiries = () => {
 
   return (
     <AdminLayout>
-      <div className="h-[calc(100vh-14rem)] flex flex-col lg:flex-row gap-8 font-body">
+      <div className="lg:h-[calc(100vh-14rem)] flex flex-col lg:flex-row gap-6 lg:gap-8 font-body">
         {/* Left Column: List */}
-        <div className="w-full lg:w-[400px] flex flex-col gap-6">
+        <div className={`w-full lg:w-[400px] flex-col gap-5 lg:gap-6 ${mobileShowDetail ? "hidden lg:flex" : "flex"}`}>
           {/* Controls */}
           <div className="space-y-4">
             <div className="relative group">
@@ -106,7 +108,10 @@ const Inquiries = () => {
               <motion.div
                 key={lead.id}
                 layout
-                onClick={() => setSelectedLead(lead)}
+                onClick={() => {
+                  setSelectedLead(lead);
+                  setMobileShowDetail(true);
+                }}
                 className={`p-5 rounded-2xl border cursor-pointer transition-all duration-300 relative group overflow-hidden ${
                   selectedLead?.id === lead.id 
                     ? "bg-primary/5 border-primary/40" 
@@ -147,7 +152,18 @@ const Inquiries = () => {
         </div>
 
         {/* Right Column: Details */}
-        <div className="flex-1 bg-[#111] border border-white/5 rounded-[40px] overflow-hidden flex flex-col relative group">
+        <div className={`flex-1 bg-[#111] border border-white/5 rounded-3xl lg:rounded-[40px] overflow-hidden flex-col relative group ${mobileShowDetail ? "flex" : "hidden lg:flex"}`}>
+          {/* Mobile Back Button */}
+          <div className="lg:hidden px-5 pt-4 pb-2 border-b border-white/5 flex items-center justify-between z-10">
+            <button
+              type="button"
+              onClick={() => setMobileShowDetail(false)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary"
+            >
+              <ChevronLeft size={16} />
+              Back to Inquiries
+            </button>
+          </div>
           {/* Decorative background logo */}
           <div className="absolute -bottom-20 -right-20 opacity-[0.02] transform rotate-12 group-hover:rotate-0 transition-transform duration-1000">
             <Tag size={400} />
@@ -164,13 +180,13 @@ const Inquiries = () => {
                 className="flex-1 overflow-y-auto flex flex-col z-10"
               >
                 {/* Detail Header */}
-                <div className="p-10 border-b border-white/5 flex items-start justify-between">
-                  <div className="flex gap-6 items-center">
-                    <div className="w-20 h-20 rounded-[28px] bg-primary flex items-center justify-center text-black shadow-2xl shadow-primary/20 rotate-3 transition-transform hover:rotate-0 duration-500">
-                      <span className="font-display text-4xl font-bold">{selectedLead.name[0]}</span>
+                <div className="p-5 sm:p-8 lg:p-10 border-b border-white/5 flex items-start justify-between gap-4">
+                  <div className="flex gap-4 sm:gap-6 items-center min-w-0">
+                    <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-[28px] bg-primary flex items-center justify-center text-black shadow-2xl shadow-primary/20 shrink-0">
+                      <span className="font-display text-2xl sm:text-4xl font-bold">{selectedLead.name[0]}</span>
                     </div>
-                    <div>
-                      <h2 className="font-display text-3xl font-bold mb-3">{selectedLead.name}</h2>
+                    <div className="min-w-0">
+                      <h2 className="font-display text-xl sm:text-3xl font-bold mb-2 sm:mb-3 truncate">{selectedLead.name}</h2>
                       <div className="flex flex-wrap gap-3">
                         <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase font-bold tracking-widest text-muted-foreground flex items-center gap-2">
                           <div className={`w-1.5 h-1.5 rounded-full ${selectedLead.status === "New" ? "bg-green-500" : "bg-blue-500"}`} />
@@ -197,7 +213,7 @@ const Inquiries = () => {
                 </div>
 
                 {/* Detail Content */}
-                <div className="p-10 grid md:grid-cols-2 gap-12">
+                <div className="p-5 sm:p-8 lg:p-10 grid md:grid-cols-2 gap-8 lg:gap-12">
                   {/* Left info column */}
                   <div className="space-y-10">
                     <div>

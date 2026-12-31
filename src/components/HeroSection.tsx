@@ -114,7 +114,7 @@ const HeroSection = () => {
       </motion.div>
 
       {/* Slide Indicators */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+      <div className="absolute bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
         {slides.map((_, idx) => (
           <button
             key={idx}
@@ -189,7 +189,7 @@ const HeroSection = () => {
           Visual Storytelling
         </motion.p>
 
-        <h1 className="font-display text-5xl md:text-7xl lg:text-[6.5rem] font-semibold leading-[0.9] tracking-tight">
+        <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-[6.5rem] font-semibold leading-[0.95] sm:leading-[0.9] tracking-tight">
           <SplitText text="Capturing" className="text-foreground block" delay={1.2} />
           <SplitText text="Moments" className="text-gradient-gold italic block my-2 md:my-4" delay={1.6} />
           <SplitText text="in Light" className="text-foreground block" delay={2} />

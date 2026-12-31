@@ -105,14 +105,14 @@ const ChatBot = () => {
   const isBookingFlow = ["duration", "service", "name", "phone", "date", "confirm"].includes(step);
 
   return (
-    <div className="fixed bottom-6 right-6 z-[50]">
+    <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-[50]">
       {/* FAB */}
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Open MVM Studio Assistant"
-        className="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-2xl flex items-center justify-center border border-primary/20"
+        className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-primary text-primary-foreground shadow-2xl flex items-center justify-center border border-primary/20"
       >
         {isOpen ? <X size={24} /> : <MessageSquare size={24} />}
       </motion.button>
@@ -124,7 +124,7 @@ const ChatBot = () => {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="absolute bottom-20 right-0 w-[360px] max-w-[calc(100vw-2rem)] bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+            className="absolute bottom-16 md:bottom-20 right-0 w-[360px] max-w-[calc(100vw-2rem)] max-h-[70vh] bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col"
           >
             {/* Header */}
             <div className="p-4 bg-primary text-primary-foreground flex items-center justify-between">

@@ -104,7 +104,7 @@ const ServicesSection = () => {
         </motion.div>
 
         {/* Services Grid with 3-Image Visual Previews */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
           {SERVICE_DEFINITIONS.map((service, i) => {
             const IconComponent = ICON_MAP[service.iconName];
             const samples = imagesMap[service.id] || service.defaultImages;
@@ -219,14 +219,14 @@ const ServicesSection = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closePreview}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 20 }}
+              exit={{ opacity: 0, scale: 0.96, y: 30 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl bg-[#111] border border-white/10 rounded-3xl overflow-hidden my-auto shadow-2xl"
+              className="w-full max-w-4xl bg-[#111] border border-white/10 rounded-t-3xl sm:rounded-3xl overflow-hidden sm:my-auto max-h-[92vh] overflow-y-auto shadow-2xl"
             >
               {/* Modal Top Bar */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">

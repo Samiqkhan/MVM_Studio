@@ -12,6 +12,7 @@ import {
   Images,
   Sparkles,
   Layers,
+  MessageSquareQuote,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -31,6 +32,11 @@ import {
   getServiceImagesMap,
   saveServiceImagesMap,
 } from "@/data/services";
+import {
+  ReviewItem,
+  getReviews,
+  saveReviews,
+} from "@/data/reviews";
 import { readImageFileAsDataUrl } from "@/lib/imageUpload";
 
 const editableCategories = portfolioCategories.filter((c) => c !== "All");
@@ -49,12 +55,21 @@ const emptyForm = (): Omit<PortfolioItem, "id"> => ({
 });
 
 const PortfolioAdmin = () => {
-  const [activeTab, setActiveTab] = useState<"portfolio" | "hero" | "services">("portfolio");
+  const [activeTab, setActiveTab] = useState<"portfolio" | "hero" | "services" | "reviews">("portfolio");
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [heroSlides, setHeroSlides] = useState<string[]>(() => getHeroSlides());
   const [uploadingSlideIdx, setUploadingSlideIdx] = useState<number | null>(null);
   const [serviceImages, setServiceImages] = useState<ServiceImagesMap>(() => getServiceImagesMap());
   const [uploadingServiceSlot, setUploadingServiceSlot] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<ReviewItem[]>(() => getReviews());
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [editingReview, setEditingReview] = useState<ReviewItem | null>(null);
+  const [reviewForm, setReviewForm] = useState<Omit<ReviewItem, "id">>({
+    name: "",
+    role: "",
+    content: "",
+    rating: 5,
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("All");
   const [onlyTopPreferred, setOnlyTopPreferred] = useState(false);
@@ -69,7 +84,58 @@ const PortfolioAdmin = () => {
     setItems(getPortfolioItems());
     setHeroSlides(getHeroSlides());
     setServiceImages(getServiceImagesMap());
+    setReviews(getReviews());
   }, []);
+
+  const openReviewModal = (review?: ReviewItem) => {
+    if (review) {
+      setEditingReview(review);
+      setReviewForm({
+        name: review.name,
+        role: review.role,
+        content: review.content,
+        rating: review.rating,
+      });
+    } else {
+      setEditingReview(null);
+      setReviewForm({ name: "", role: "", content: "", rating: 5 });
+    }
+    setIsReviewModalOpen(true);
+  };
+
+  const closeReviewModal = () => {
+    setIsReviewModalOpen(false);
+    setEditingReview(null);
+  };
+
+  const handleSaveReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewForm.name.trim() || !reviewForm.role.trim() || !reviewForm.content.trim()) {
+      toast.error("Please fill in name, designation, and review");
+      return;
+    }
+    const nextReview: ReviewItem = {
+      id: editingReview?.id || `rev-${crypto.randomUUID().slice(0, 8)}`,
+      name: reviewForm.name.trim(),
+      role: reviewForm.role.trim(),
+      content: reviewForm.content.trim(),
+      rating: Math.max(1, Math.min(5, reviewForm.rating)),
+    };
+    const updated = editingReview
+      ? reviews.map((r) => (r.id === editingReview.id ? nextReview : r))
+      : [nextReview, ...reviews];
+    saveReviews(updated);
+    setReviews(updated);
+    toast.success(editingReview ? "Review updated" : "Review added");
+    closeReviewModal();
+  };
+
+  const handleDeleteReview = (id: string) => {
+    const updated = reviews.filter((r) => r.id !== id);
+    saveReviews(updated);
+    setReviews(updated);
+    toast.success("Review deleted");
+  };
 
   const handleServiceImageUpload = async (
     serviceId: string,
@@ -262,7 +328,9 @@ const PortfolioAdmin = () => {
                 ? "Portfolio Manager"
                 : activeTab === "hero"
                   ? "Hero Background (4 Slides)"
-                  : "Service Images (3 per Service)"}
+                  : activeTab === "services"
+                    ? "Service Images (3 per Service)"
+                    : "Client Reviews"}
             </h2>
             <p className="font-body text-sm text-muted-foreground mt-1">
               {activeTab === "portfolio" ? (
@@ -271,8 +339,10 @@ const PortfolioAdmin = () => {
                 </>
               ) : activeTab === "hero" ? (
                 "Upload or paste 4 background images that auto-swipe on the Home Page hero section."
-              ) : (
+              ) : activeTab === "services" ? (
                 "Upload 3 images for each service so visitors can preview how every service looks."
+              ) : (
+                "Add, edit, or remove client reviews, star ratings, and designations shown on the Home Page."
               )}
             </p>
           </div>
@@ -292,19 +362,27 @@ const PortfolioAdmin = () => {
               >
                 Save Hero Slides
               </button>
-            ) : (
+            ) : activeTab === "services" ? (
               <button
                 onClick={handleSaveServiceImages}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-body text-xs font-semibold uppercase tracking-wider hover:bg-primary/90 transition-colors"
               >
                 Save Service Images
               </button>
+            ) : (
+              <button
+                onClick={() => openReviewModal()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-body text-xs font-semibold uppercase tracking-wider hover:bg-primary/90 transition-colors"
+              >
+                <Plus size={16} />
+                Add Review
+              </button>
             )}
           </div>
         </div>
 
         {/* Section Tabs */}
-        <div className="flex flex-wrap gap-2 bg-[#111] border border-white/5 rounded-2xl p-2 w-fit">
+        <div className="flex flex-wrap gap-2 bg-[#111] border border-white/5 rounded-2xl p-2 w-full sm:w-fit">
           <button
             type="button"
             onClick={() => setActiveTab("portfolio")}
@@ -341,9 +419,83 @@ const PortfolioAdmin = () => {
             <Layers size={14} />
             Service Images (3 each)
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("reviews")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-body uppercase tracking-wider transition-colors ${
+              activeTab === "reviews"
+                ? "bg-primary text-black font-semibold"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <MessageSquareQuote size={14} />
+            Reviews ({reviews.length})
+          </button>
         </div>
 
-        {activeTab === "services" ? (
+        {activeTab === "reviews" ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {reviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="bg-[#111] border border-white/5 hover:border-primary/30 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          size={14}
+                          className={
+                            star <= rev.rating
+                              ? "fill-primary text-primary"
+                              : "text-white/20"
+                          }
+                        />
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openReviewModal(rev)}
+                        className="p-2 rounded-lg bg-white/5 hover:bg-primary/20 text-foreground hover:text-primary transition-colors"
+                        title="Edit review"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteReview(rev.id)}
+                        className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-foreground hover:text-red-400 transition-colors"
+                        title="Delete review"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="font-body text-sm text-foreground/85 italic leading-relaxed">
+                    "{rev.content}"
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-white/5 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-primary font-display font-bold text-sm shrink-0">
+                    {rev.name?.[0] || "M"}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-semibold text-foreground truncate">
+                      {rev.name}
+                    </p>
+                    <p className="font-body text-[11px] uppercase tracking-wider text-muted-foreground truncate">
+                      {rev.role}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : activeTab === "services" ? (
           <div className="space-y-6">
             {SERVICE_DEFINITIONS.map((service) => {
               const samples = serviceImages[service.id] || service.defaultImages;
@@ -716,6 +868,129 @@ const PortfolioAdmin = () => {
                     className="px-6 py-2.5 rounded-xl bg-primary text-black text-xs font-body font-semibold uppercase tracking-wider hover:bg-primary/90"
                   >
                     {editingItem ? "Save Changes" : "Add Photo"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Add / Edit Review Modal */}
+      <AnimatePresence>
+        {isReviewModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeReviewModal}
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-[#111] border border-white/10 rounded-t-3xl sm:rounded-2xl p-6 md:p-8 sm:my-auto"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-display text-xl font-bold text-foreground">
+                  {editingReview ? "Edit Client Review" : "Add Client Review"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={closeReviewModal}
+                  className="p-2 rounded-lg hover:bg-white/10 text-muted-foreground hover:text-foreground"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveReview} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-body uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Client Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={reviewForm.name}
+                    onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
+                    placeholder="e.g. Sarah Jenkins"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-foreground focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-body uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Designation *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={reviewForm.role}
+                    onChange={(e) => setReviewForm({ ...reviewForm, role: e.target.value })}
+                    placeholder="e.g. Bride, Creative Director, Event Planner"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-foreground focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-body uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Rating *
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setReviewForm({ ...reviewForm, rating: star })}
+                        className="p-2 rounded-xl bg-black/40 border border-white/10 hover:border-primary/50 transition-colors"
+                        aria-label={`Set rating ${star} stars`}
+                      >
+                        <Star
+                          size={18}
+                          className={
+                            star <= reviewForm.rating
+                              ? "fill-primary text-primary"
+                              : "text-white/25"
+                          }
+                        />
+                      </button>
+                    ))}
+                    <span className="text-xs text-muted-foreground ml-2">
+                      {reviewForm.rating} / 5
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-body uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Review *
+                  </label>
+                  <textarea
+                    required
+                    rows={4}
+                    value={reviewForm.content}
+                    onChange={(e) => setReviewForm({ ...reviewForm, content: e.target.value })}
+                    placeholder="Write client testimonial..."
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-foreground focus:outline-none focus:border-primary resize-none"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={closeReviewModal}
+                    className="px-5 py-2.5 rounded-xl border border-white/10 text-xs font-body uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-xl bg-primary text-black text-xs font-body font-semibold uppercase tracking-wider hover:bg-primary/90"
+                  >
+                    {editingReview ? "Save Review" : "Add Review"}
                   </button>
                 </div>
               </form>
